@@ -27,7 +27,7 @@ function movie(b) {
     ...(i ? { transition: { style: "fade", duration: 0.5 } } : {}),
     "background-color": "#0d0b16",
     elements: [
-      ...(b.draft ? [] : [{ type: "image", prompt: String(s.visual) + ", professional cinematic photograph, soft natural light, sharp focus, rich colour, no text, no logos", resize: "cover", position: "center-center", zoom: i % 2 ? -2 : 2, correction: { brightness: -0.12 }, model: "flux-schnell", "aspect-ratio": b.format, duration: -2 }]),
+      ...(b.draft ? [] : [{ type: "image", prompt: String(s.visual || s.headline) + ", professional cinematic photograph, soft natural light, sharp focus, rich colour, no text, no logos", resize: "cover", position: "center-center", zoom: i % 2 ? -2 : 2, correction: { brightness: -0.12 }, model: "flux-schnell", "aspect-ratio": b.format, duration: -2 }]),
       text(String(s.headline).slice(0, 60), "top", 72),
       { type: "voice", text: String(s.narration).slice(0, 500), voice: b.voice, "extra-time": 0.7 }
     ]
