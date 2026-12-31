@@ -13,10 +13,32 @@ async function api(path,body){
   const d=await r.json().catch(()=>({error:"Server error "+r.status}));if(!r.ok)throw new Error(d.error);return d}
 async function run(btn,label,fn){const old=btn.textContent;btn.disabled=true;btn.textContent=label;try{await fn()}catch(e){say(e.message)}btn.disabled=false;btn.textContent=old}
 function el(tag,props,parent){const e=Object.assign(document.createElement(tag),props);parent.append(e);return e}
-function scenes(){$("scenes").textContent="";$("go").hidden=!draft.length;draft.forEach((s,i)=>{const c=el("div",{className:"card"},$("scenes"));
-  for(const [k,n] of [["headline","Headline"],["narration","Voice-over"],["visual","Picture"]]){const l=el("label",{textContent:"Scene "+(i+1)+": "+n},c);el("textarea",{value:s[k],rows:k==="headline"?1:3,oninput(){s[k]=this.value;save("script",draft)}},l)}})}
-$("write").onclick=function(){run(this,"Writing…",async()=>{if(!cfg.prompt.trim())throw new Error("Describe the video first.");draft=(await api("/api/script",{...cfg,pw:undefined,seconds:+cfg.seconds})).scenes;save("script",draft);scenes();say("Check every claim before you make the video.")})};
-$("render").onclick=function(){run(this,"Sending…",async()=>{const d=await api("/api/render",{...cfg,pw:undefined,scenes:draft,draft:$("draft").checked});videos.unshift({id:d.project,title:draft[0].headline,at:Date.now(),status:"pending"});videos=videos.slice(0,30);save("videos",videos);list();location.hash="videos"})};
+let sel=0,playing=0;
+const frames=()=>[...draft,{headline:cfg.company,narration:cfg.cta,end:true}];
+function stage(i,words){const f=frames()[i],S=$("stage");S.className=cfg.format+(f&&f.end&&draft.length?" end":"");
+  if(!draft.length){$("shot").textContent="See it before you pay for it";$("cap").textContent="Write an idea and your scenes appear here.";$("pic").textContent="";$("bars").textContent="";return}
+  $("shot").textContent=f.headline;$("pic").textContent=f.end?"":"Picture: "+f.visual;
+  const w=f.narration.split(/\s+/);$("cap").textContent="";
+  if(words===undefined)$("cap").textContent=f.narration;else{const s=words-words%4;w.slice(s,s+4).forEach((x,n)=>el("span",{textContent:x+" ",className:s+n===words?"hot":""},$("cap")))}
+  $("bars").textContent="";frames().forEach((_,n)=>el("i",{className:n<=i?"on":""},$("bars")))}
+function cost(){const n=draft.reduce((t,s)=>t+s.narration.split(/\s+/).length,0);$("render").textContent="Make video, about "+Math.round(n/2.3+3)+" credits"+($("draft").checked?"":" + images")}
+function pick(i){stop();sel=i;stage(i);[...$("strip").children].forEach((c,n)=>c.className=n===i?"on":"");$("edit").textContent="";const s=draft[i];
+  if(!s){el("p",{textContent:"End card. Change the name and closing line in Settings."},$("edit"));return}
+  for(const [k,n] of [["headline","Headline"],["narration","Voice-over"],["visual","Picture"]]){const l=el("label",{textContent:n},$("edit"));el("textarea",{value:s[k],rows:k==="headline"?1:3,oninput(){s[k]=this.value;save("script",draft);stage(i);cost()}},l)}}
+function scenes(){$("strip").textContent="";$("go").hidden=!draft.length;if(!draft.length)return stage(0);
+  frames().forEach((f,i)=>el("button",{textContent:f.end?"End":i+1,title:f.headline,onclick:()=>pick(i)},$("strip")));cost();pick(0)}
+function stop(){if(!playing)return;clearInterval(playing);playing=0;window.speechSynthesis?.cancel();$("play").textContent="▶ Rehearse free"}
+$("play").onclick=()=>{if(playing){stop();stage(sel);return}let i=0,w=0;
+  const say1=()=>{const y=window.speechSynthesis;if(y){const u=new SpeechSynthesisUtterance(frames()[i].narration);u.lang="en-ZA";y.speak(u)}};
+  say1();stage(0,0);$("play").textContent="■ Stop";
+  playing=setInterval(()=>{const n=frames()[i].narration.split(/\s+/).length;if(++w<n)return stage(i,w);if(window.speechSynthesis?.speaking&&w<n+15)return;
+    if(++i>=frames().length){stop();return pick(0)}w=0;say1();stage(i,0)},400)};
+$("draft").onchange=cost;
+const brand=()=>document.body.style.setProperty("--brand",cfg.colour);brand();$("colour").addEventListener("input",brand);
+for(const k of ["company","cta"])$(k).addEventListener("input",()=>scenes());
+document.querySelector('[data-k="format"]').addEventListener("click",()=>stage(sel));
+for(const [n,t] of [["Repair offer","A computer repair offer. Area: . Contact: 065 197 1461."],["Quick tip","A short tech tip about: . End by inviting people to ask for help."],["App launch","Introducing our app called . It helps people to: ."]])
+  el("button",{textContent:n,onclick:()=>{$("prompt").value=cfg.prompt=t;save("cfg",cfg);$("prompt").focus()}},$("ideas"));
 function list(){const L=$("list");L.textContent="";if(!videos.length)el("p",{textContent:"No videos yet. Make your first one on Create."},L);
   videos.forEach(v=>{const c=el("div",{className:"card"},L),old=Date.now()-v.at>6048e5;el("h3",{textContent:v.title},c);
     el("p",{textContent:new Date(v.at).toLocaleString("en-ZA")+" · "+(old?"expired":v.status)},c);
@@ -27,7 +49,7 @@ async function poll(){let changed=false;
   if(cfg.pw&&navigator.onLine&&!document.hidden)for(const v of videos.filter(v=>v.status==="pending"||v.status==="running")){
     try{const m=(await api("/api/status?project="+encodeURIComponent(v.id))).movie;if(m.status!==v.status){v.status=m.status;v.url=m.url;changed=true;if(m.status==="done")say("Your video is ready.");if(m.message&&m.status==="error")say(m.message)}}catch(e){say(e.message)}}
   if(changed){save("videos",videos);list()}setTimeout(poll,8000)}
-function route(){const h=["videos","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"create";document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==h);document.querySelectorAll("nav a").forEach(a=>a.className=a.hash==="#"+h?"on":"")}
+function route(){stop();const h=["videos","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"create";document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==h);document.querySelectorAll("nav a").forEach(a=>a.className=a.hash==="#"+h?"on":"")}
 let prompt_;addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt_=e;$("install").hidden=false});
 $("install").onclick=()=>{prompt_.prompt();$("install").hidden=true};
 addEventListener("hashchange",route);route();scenes();list();poll();
