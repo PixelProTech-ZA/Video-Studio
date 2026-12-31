@@ -32,7 +32,11 @@ function movie(b) {
       { type: "voice", text: String(s.narration).slice(0, 500), voice: b.voice, "extra-time": 0.7 }
     ]
   }));
-  scenes.push({ duration: 3, "background-color": colour, elements: [text(b.company + (b.cta ? "\n" + b.cta : ""), "center", 64)] });
+  const logo = Math.round(Math.min(w, h) * 0.45), top = Math.round(h * 0.14);
+  scenes.push({ duration: 4, "background-color": "#0d0b16", elements: [
+    { type: "image", src: "https://pixelprotech-video-studio.lindokuhlerojasmabika.workers.dev/icon-512.png", position: "custom", x: Math.round((w - logo) / 2), y: top, width: logo, height: logo, duration: -2 },
+    { ...text([b.company, b.cta, "pixelprotechsolutions.co.za"].filter(Boolean).join("\n"), "center", 56), position: "custom", x: 0, y: top + logo, width: w, height: h - top - logo }
+  ] });
   return {
     resolution: "custom", width: w, height: h, quality: b.draft ? "low" : "high", scenes,
     elements: [{ type: "subtitles", language: "en", settings: { style: "boxed-word", "font-size": 64, position: "bottom-center", "box-color": colour } }]
