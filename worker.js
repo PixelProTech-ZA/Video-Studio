@@ -22,13 +22,14 @@ async function script(env, b) {
 function movie(b) {
   const [w, h] = SIZE[b.format] || SIZE.vertical;
   const colour = /^#[0-9a-f]{6}$/i.test(b.colour) ? b.colour : "#7b2fff";
-  const text = (t, pos, px) => ({ type: "text", text: t, duration: -2, settings: { "font-family": "Space Grotesk", "font-size": px + "px", "font-weight": "700", color: "#ffffff", "text-shadow": "0 3px 14px #000", "vertical-position": pos } });
-  const scenes = b.scenes.slice(0, 8).map(s => ({
+  const text = (t, pos, px) => ({ type: "text", text: t, duration: -2, "fade-in": 0.4, settings: { "font-family": "Space Grotesk", "font-size": px + "px", "font-weight": "700", color: "#ffffff", "text-shadow": "0 3px 14px #000", "vertical-position": pos } });
+  const scenes = b.scenes.slice(0, 8).map((s, i) => ({
+    ...(i ? { transition: { style: "fade", duration: 0.5 } } : {}),
     "background-color": "#0d0b16",
     elements: [
-      ...(b.draft ? [] : [{ type: "image", prompt: String(s.visual), model: "flux-schnell", "aspect-ratio": b.format, duration: -2 }]),
+      ...(b.draft ? [] : [{ type: "image", prompt: String(s.visual) + ", professional cinematic photograph, soft natural light, sharp focus, rich colour, no text, no logos", resize: "cover", position: "center-center", zoom: i % 2 ? -2 : 2, correction: { brightness: -0.12 }, model: "flux-schnell", "aspect-ratio": b.format, duration: -2 }]),
       text(String(s.headline).slice(0, 60), "top", 72),
-      { type: "voice", text: String(s.narration).slice(0, 500), voice: b.voice }
+      { type: "voice", text: String(s.narration).slice(0, 500), voice: b.voice, "extra-time": 0.7 }
     ]
   }));
   scenes.push({ duration: 3, "background-color": colour, elements: [text(b.company + (b.cta ? "\n" + b.cta : ""), "center", 64)] });
