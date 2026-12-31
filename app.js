@@ -54,3 +54,11 @@ let prompt_;addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt
 $("install").onclick=()=>{prompt_.prompt();$("install").hidden=true};
 addEventListener("hashchange",route);route();scenes();list();poll();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+$("write").onclick=()=>run($("write"),"Writing…",async()=>{
+  if(!cfg.prompt.trim())throw new Error("Say what the video is about first.");
+  const d=await api("/api/script",{company:cfg.company,prompt:cfg.prompt,seconds:+cfg.seconds});
+  stop();draft=d.scenes;save("script",draft);scenes()});
+$("render").onclick=()=>run($("render"),"Sending…",async()=>{
+  const d=await api("/api/render",{scenes:draft,company:cfg.company,cta:cfg.cta,colour:cfg.colour,voice:cfg.voice,format:cfg.format,draft:$("draft").checked});
+  videos.unshift({id:d.project,title:draft[0].headline,at:Date.now(),status:"pending"});
+  save("videos",videos);list();location.hash="videos"});
