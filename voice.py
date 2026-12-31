@@ -23,8 +23,13 @@ def call(url, body=None):
 
 elements = [{"type": "video", "src": VIDEO, "duration": 27}]
 elements += [{"type": "voice", "text": t, "voice": VOICE, "start": s} for s, t in LINES]
+END = {"duration": 4, "background-color": "#0d0b16", "elements": [
+    {"type": "image", "src": VIDEO.replace("lab.mp4", "icon-512.png"), "position": "custom", "x": 297, "y": 420, "width": 486, "height": 486, "duration": -2},
+    {"type": "text", "text": "PixelProTech Solutions\npixelprotechsolutions.co.za", "duration": -2, "position": "custom", "x": 0, "y": 960, "width": 1080, "height": 400,
+     "settings": {"font-family": "Space Grotesk", "font-size": "56px", "font-weight": "700", "color": "#ffffff", "vertical-position": "center"}},
+]}
 job = call(API, {"resolution": "custom", "width": 1080, "height": 1920, "quality": "high",
-                 "scenes": [{"duration": 27, "elements": elements}]})
+                 "scenes": [{"duration": 27, "elements": elements}, END]})
 print("Rendering, please wait...")
 for _ in range(90):
     time.sleep(8)
