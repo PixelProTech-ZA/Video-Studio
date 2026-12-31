@@ -1,0 +1,22 @@
+<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PixelProTech Video Studio</title><meta name="theme-color" content="#0d0b16"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"></head><body>
+<header><img src="icon-192.png" alt=""><h1>Video Studio</h1><button id="install" class="tonal" hidden>Install</button></header>
+<main>
+<section id="create">
+<div class="card"><label>What is the video about?<textarea id="prompt" rows="4" placeholder="Give the real facts: service, area, offer, contact"></textarea></label>
+<div class="chips" data-k="seconds"><button data-v="15">15 s</button><button data-v="30">30 s</button><button data-v="45">45 s</button></div>
+<div class="chips" data-k="format"><button data-v="vertical">9:16</button><button data-v="horizontal">16:9</button><button data-v="squared">1:1</button></div>
+<button id="write" class="filled">Write script</button></div>
+<div id="scenes"></div>
+<div id="go" class="card" hidden><label class="switch"><input id="draft" type="checkbox" checked>Draft: no AI images, low quality</label><button id="render" class="filled">Make video</button></div>
+</section>
+<section id="videos" hidden><div id="list"></div></section>
+<section id="settings" hidden><div class="card">
+<label>Studio password<input id="pw" type="password" autocomplete="current-password"></label>
+<label>Company name<input id="company"></label><label>Closing line<input id="cta"></label>
+<label>Voice<select id="voice"><option value="en-ZA-LeahNeural">Leah (South African)</option><option value="en-ZA-LukeNeural">Luke (South African)</option></select></label>
+<label>Brand colour<input id="colour" type="color"></label><p>Saved on this device only.</p></div></section>
+</main>
+<div id="msg" role="status" hidden></div>
+<nav><a href="#create"><i>＋</i>Create</a><a href="#videos"><i>▶</i>Videos</a><a href="#settings"><i>⚙</i>Settings</a></nav>
+<script src="app.js"></script></body></html>
