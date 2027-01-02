@@ -39,7 +39,7 @@ function movie(b) {
   ] });
   return {
     resolution: "custom", width: w, height: h, quality: b.draft ? "low" : "high", scenes,
-    elements: [{ type: "subtitles", language: "en", settings: { style: "boxed-word", "font-size": 64, position: "bottom-center", "box-color": colour } }]
+    elements: [{ type: "audio", src: "https://pixelprotech-video-studio.lindokuhlerojasmabika.workers.dev/tune.mp3", volume: 0.15, loop: -1, duration: -2, "fade-out": 2 }, { type: "subtitles", language: "en", settings: { style: "boxed-word", "font-size": 64, position: "bottom-center", "box-color": colour } }]
   };
 }
 
