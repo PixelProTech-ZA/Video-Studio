@@ -14,7 +14,7 @@ async function api(path,body){
 async function run(btn,label,fn){const old=btn.textContent;btn.disabled=true;btn.textContent=label;try{await fn()}catch(e){say(e.message)}btn.disabled=false;btn.textContent=old}
 function el(tag,props,parent){const e=Object.assign(document.createElement(tag),props);parent.append(e);return e}
 let sel=0,playing=0;
-const frames=()=>[...draft,{headline:cfg.company,narration:cfg.cta,end:true}];
+const frames=()=>[...draft,{headline:cfg.company,narration:"pixelprotechsolutions.co.za",end:true}];
 function stage(i,words){const f=frames()[i],S=$("stage");S.className=cfg.format+(f&&f.end&&draft.length?" end":"");
   if(!draft.length){$("shot").textContent="See it before you pay for it";$("cap").textContent="Write an idea and your scenes appear here.";$("pic").textContent="";$("bars").textContent="";return}
   $("shot").textContent=f.headline;$("pic").textContent=f.end?"":"Picture: "+f.visual;
